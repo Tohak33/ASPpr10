@@ -1,4 +1,5 @@
 using AutoMapper;
+using Microsoft.AspNetCore.Identity;
 using para.Models;
 using para.Repositories;
 using Microsoft.Extensions.Caching.Memory;
@@ -6,7 +7,7 @@ using Microsoft.Extensions.Caching.Memory;
 namespace para.Services;
 
 public class Service<TEntity, TRead, TCreate, TUpdate, TPatch>(
-    IRepository<TEntity> repository, IMapper mapper, IStoreRules rules, IMemoryCache cache)
+    IRepository<TEntity> repository, IMapper mapper, IStoreRules rules, IMemoryCache cache, IPasswordHasher<User> passwords)
     : IService<TRead, TCreate, TUpdate, TPatch> where TEntity : class
 {
     public async Task<PageResult<TRead>> GetAllAsync(int page, int pageSize, CancellationToken ct = default)
@@ -51,10 +52,10 @@ public class Service<TEntity, TRead, TCreate, TUpdate, TPatch>(
         return true;
     }
 
-    private static void SetPassword<TInput>(TInput dto, TEntity entity)
+    private void SetPassword<TInput>(TInput dto, TEntity entity)
     {
         if (entity is User user && dto is DTOs.IPasswordInput { Password: not null } input)
-            user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(input.Password);
+            user.PasswordHash = passwords.HashPassword(user, input.Password);
     }
 
     public async Task<bool> DeleteAsync(int id, CancellationToken ct = default)

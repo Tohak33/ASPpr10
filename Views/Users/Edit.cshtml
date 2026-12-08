@@ -15,8 +15,8 @@
                 <input asp-for="Login" class="form-control bg-dark text-light border-secondary" required />
             </div>
             <div class="mb-3">
-                <label asp-for="PasswordHash" class="control-label mb-1">Пароль</label>
-                <input asp-for="PasswordHash" class="form-control bg-dark text-light border-secondary" required />
+                <label asp-for="PasswordHash" class="control-label mb-1">Новый пароль (необязательно)</label>
+                <input id="PasswordHash" name="PasswordHash" type="password" autocomplete="new-password" class="form-control bg-dark text-light border-secondary" />
             </div>
             <div class="mb-4">
                 <label asp-for="RoleID" class="control-label mb-1">Роль</label>

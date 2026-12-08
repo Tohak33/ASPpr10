@@ -1,19 +1,21 @@
+using Asp.Versioning;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using para.DTOs;
+using para.Security;
 using para.Services;
 
 namespace para.Controllers.Api;
 
 [ApiController]
-[Authorize]
+[Authorize(Policy = ApiPolicies.SignedIn)]
+[ApiVersionNeutral]
 [Route("api/reservations")]
 public class ProductReservationsController(IReservationService service) : ControllerBase
 {
-    private int UserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!, CultureInfo.InvariantCulture);
+    private int UserId => ApiPolicies.UserId(User)!.Value;
 
     [HttpGet]
     public async Task<ActionResult<List<ProductReservationDTO>>> GetAll([Range(1, int.MaxValue)] int page = 1,

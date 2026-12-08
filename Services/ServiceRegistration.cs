@@ -16,6 +16,8 @@ public static class ServiceRegistration
         services.AddScoped<IStoreRules, StoreRules>();
         services.AddScoped<ICatalogService, CatalogService>();
         services.AddScoped<IAccountService, AccountService>();
+        services.AddScoped<ITokenService, TokenService>();
+        services.AddScoped<IProfileService, ProfileService>();
         services.AddScoped<ICartService, CartService>();
         services.AddScoped<IReservationService, ReservationService>();
         services.AddAutoMapper(_ => { }, new[] { typeof(MappingProfile).Assembly }, ServiceLifetime.Scoped);

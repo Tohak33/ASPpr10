@@ -40,7 +40,8 @@ public class StoreRules(
             case User u:
                 Require(!string.IsNullOrWhiteSpace(u.Login), "Укажите логин.");
                 Require(!string.IsNullOrWhiteSpace(u.PasswordHash), "Укажите пароль.");
-                Require(!await users.AnyAsync(x => x.Login == u.Login && x.UserID != u.UserID, ct), "Пользователь с таким логином уже существует.");
+                if (await users.AnyAsync(x => x.Login == u.Login && x.UserID != u.UserID, ct))
+                    throw new StoreException(StoreError.Conflict, "Пользователь с таким логином уже существует.");
                 u.Role = await roles.GetByIdAsync(u.RoleID, ct);
                 Found(u.Role != null, "Роль не найдена.");
                 if (string.IsNullOrWhiteSpace(u.FullName)) u.FullName = u.Login;

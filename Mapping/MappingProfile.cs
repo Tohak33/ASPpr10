@@ -26,6 +26,12 @@ public class MappingProfile : Profile
             .ForMember(d => d.Id, o => o.MapFrom(s => s.RoleID));
         CreateMap<User, UserDTO>()
             .ForMember(d => d.Id, o => o.MapFrom(s => s.UserID));
+        CreateMap<User, UserProfileDTO>()
+            .ForMember(d => d.Id, o => o.MapFrom(s => s.UserID))
+            .ForMember(d => d.Role, o => o.MapFrom(s => s.Role!.RoleName));
+        CreateMap<UpdateProfileDTO, User>(MemberList.None)
+            .ForMember(d => d.UserID, o => o.Ignore())
+            .ForMember(d => d.Role, o => o.Ignore());
         CreateMap<Cart, CartDTO>()
             .ForMember(d => d.Id, o => o.MapFrom(s => s.CartID));
         CreateMap<CartItem, CartItemDTO>()

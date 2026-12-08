@@ -40,6 +40,8 @@ public class UsersController(IEntityService<User> service, IEntityService<Role> 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(User item)
     {
+        if (string.IsNullOrWhiteSpace(item.PasswordHash))
+            ModelState.Remove(nameof(item.PasswordHash));
         if (!ModelState.IsValid)
         {
             await PrepareAsync(item.RoleID);

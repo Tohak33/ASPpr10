@@ -10,3 +10,6 @@
 *.log
 *.zip
 reports/
+ClientApp/node_modules/
+ClientApp/dist/
+ClientApp/.env.local

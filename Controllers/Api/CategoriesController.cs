@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Asp.Versioning;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using para.DTOs;
 using para.Services;
 
 namespace para.Controllers.Api;
 
+[ApiVersionNeutral]
 [Route("api/categories")]
 public class CategoriesController(IService<CategoryDTO, CreateCategoryDTO, UpdateCategoryDTO, PatchCategoryDTO> service)
     : CrudController<CategoryDTO, CreateCategoryDTO, UpdateCategoryDTO, PatchCategoryDTO>(service)

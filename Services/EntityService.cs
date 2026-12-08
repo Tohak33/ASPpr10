@@ -1,11 +1,13 @@
 using AutoMapper;
+using Microsoft.AspNetCore.Identity;
 using para.Models;
 using para.Repositories;
 using Microsoft.Extensions.Caching.Memory;
 
 namespace para.Services;
 
-public class EntityService<T>(IRepository<T> repository, IStoreRules rules, IMapper mapper, IMemoryCache cache) : IEntityService<T> where T : class
+public class EntityService<T>(IRepository<T> repository, IStoreRules rules, IMapper mapper, IMemoryCache cache,
+    IPasswordHasher<User> passwords) : IEntityService<T> where T : class
 {
     public Task<List<T>> ListAsync() => repository.ListAsync();
     public Task<T?> GetAsync(int id) => repository.GetByIdAsync(id);
@@ -14,7 +16,7 @@ public class EntityService<T>(IRepository<T> repository, IStoreRules rules, IMap
     {
         var entity = mapper.Map<T>(input);
         if (entity is Product p) p.CreatedAt = DateTime.UtcNow;
-        if (entity is User u) u.PasswordHash = BCrypt.Net.BCrypt.HashPassword(u.PasswordHash);
+        if (entity is User u) u.PasswordHash = passwords.HashPassword(u, u.PasswordHash);
         await rules.ValidateAsync(entity);
         repository.Add(entity);
         await repository.SaveChangesAsync();
@@ -25,10 +27,12 @@ public class EntityService<T>(IRepository<T> repository, IStoreRules rules, IMap
     {
         var entity = await repository.GetByIdAsync(id);
         if (entity == null) return false;
-        var oldPassword = (entity as User)?.PasswordHash;
+        var oldHash = (entity as User)?.PasswordHash;
         mapper.Map(input, entity);
-        if (entity is User u && u.PasswordHash != oldPassword)
-            u.PasswordHash = BCrypt.Net.BCrypt.HashPassword(u.PasswordHash);
+        if (entity is User u)
+            u.PasswordHash = input is User inputUser && !string.IsNullOrWhiteSpace(inputUser.PasswordHash)
+                ? passwords.HashPassword(u, inputUser.PasswordHash)
+                : oldHash!;
         await rules.ValidateAsync(entity);
         await repository.SaveChangesAsync();
         if (entity is Category) cache.Remove(CatalogService.CategoryCacheKey);
